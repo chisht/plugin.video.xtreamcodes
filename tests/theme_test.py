@@ -70,7 +70,7 @@ theme._CACHE.clear()
 # colours in labels follow the theme
 S['skin'] = '1'; theme.current(reload=True)
 check('the favourite marker is plain text markup: %s' % common.star(),
-      common.star() == '[B]\u2022[/B] ' and '\u2605' not in common.star())
+      common.star() == '[B][COLOR FFFFC107]*[/COLOR][/B] ' and '\u2605' not in common.star())
 check('offline text uses the theme colour', common.dim('x') == '[COLOR %s]x[/COLOR]' % theme.STBEMU.dim)
 S['skin'] = '0'; theme.current(reload=True)
 check('and follows it back to default', common.dim('x') == '[COLOR %s]x[/COLOR]' % theme.DEFAULT.dim)
