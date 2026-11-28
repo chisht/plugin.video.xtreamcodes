@@ -26,6 +26,7 @@ TV_XML = 'script-xtreamcodes-tv.xml'
 GUIDE_XML = 'script-xtreamcodes-guide.xml'
 BANNER_XML = 'script-xtreamcodes-banner.xml'
 COVER_XML = 'script-xtreamcodes-cover.xml'
+TIMELINE_XML = 'script-xtreamcodes-timeline.xml'
 
 FIELDS = ('menu_bg', 'sel_bg', 'sel_mark', 'panel', 'head_bg', 'accent', 'playing',
           'catchup', 'fav', 'dim', 'grey', 'text', 'text_sel')

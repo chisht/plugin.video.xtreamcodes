@@ -638,14 +638,30 @@ def recording():
     return None
 
 
-def start_catchup(stream_id, start, duration_min, title, windowed=False, restart=False, row=None):
-    """row: the channel, so the player shows "number  channel: programme"."""
+def start_catchup(stream_id, start, duration_min, title, windowed=False, restart=False, row=None,
+                  span=None, offset=0, start0=None):
+    """row: the channel, so the player shows "number  channel: programme".
+
+    span=(start, stop) of the programme (timestamps) enables the timeline bar;
+    offset is how many seconds into it this stream starts, start0 the server-local
+    start string of the programme itself."""
+    from . import overlay
+    with overlay.fullscreen_cover():
+        return _start_catchup(stream_id, start, duration_min, title, windowed, restart, row,
+                              span, offset, start0)
+
+
+def _start_catchup(stream_id, start, duration_min, title, windowed, restart, row, span, offset,
+                   start0):
     if row is not None:
         shown = '%s: %s' % (channel_label(row), title) if title and title != row['name'] else channel_label(row)
     else:
         shown = title
-    xbmcgui.Window(10000).setProperty(PROP_RECORDING, json.dumps(
-        {'id': str(stream_id), 'title': title or '', 'start': start}))
+    rec = {'id': str(stream_id), 'title': title or '', 'start': start}
+    if span:
+        rec.update(t0=int(span[0]), total=int(span[1] - span[0]), begin=int(offset),
+                   start0=start0 or start, restart=bool(restart))
+    xbmcgui.Window(10000).setProperty(PROP_RECORDING, json.dumps(rec))
     if not restart:
         st = zap_state()
         if st and st.get('mode'):   # plain catch-up: Up/Down keep their normal job
@@ -698,7 +714,8 @@ def play_programme(row, p, windowed=False):
     """Catch-up for a past programme dict {start, stop, title}."""
     start = catchup_start(row['stream_id'], p['start'])
     dur = int(math.ceil((p['stop'] - p['start']) / 60.0)) + common.setting_int('catchup_pad', 5)
-    return start_catchup(row['stream_id'], start, dur, p.get('title') or row['name'], windowed, row=row)
+    return start_catchup(row['stream_id'], start, dur, p.get('title') or row['name'], windowed, row=row,
+                         span=(p['start'], p['stop']))
 
 
 def restart(row, cat_id, windowed=False, confirm=False):
@@ -719,7 +736,8 @@ def restart(row, cat_id, windowed=False, confirm=False):
         return False
     start = p['start_str'] or time.strftime('%Y-%m-%d:%H-%M', time.localtime(p['start']))
     dur = int(math.ceil((p['stop'] - p['start']) / 60.0)) + common.setting_int('catchup_pad', 5)
-    if not start_catchup(row['stream_id'], start, dur, title, windowed, restart=True, row=row):
+    if not start_catchup(row['stream_id'], start, dur, title, windowed, restart=True, row=row,
+                         span=(p['start'], p['stop'])):
         return False
     remember_zap(cat_id, row['stream_id'], row=row, mode='restart')
     return True

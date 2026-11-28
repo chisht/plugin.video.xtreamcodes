@@ -63,6 +63,11 @@ def handle(key='up', d='0', fb=None):
     recall: previous channel; guide: grid guide. When none of our live channels is
     playing, the key does what Kodi normally does.
     """
+    if key == 'up':
+        rec = playback.recording()
+        if rec and rec.get('t0'):          # a catch-up programme: Up opens the timeline bar
+            from . import timeline
+            return timeline.open_bar(rec)
     state = playback.zap_context()   # also while a just-tuned channel is opening
     if not state:
         if key in ('info', 'guide') and _recording_key(key):
