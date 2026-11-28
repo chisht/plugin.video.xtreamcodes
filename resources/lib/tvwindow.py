@@ -13,7 +13,7 @@ import xbmc
 import xbmcgui
 
 from . import common, playback, reminders, theme
-from .catalog import Catalog, live_rows
+from .catalog import FIND, Catalog, live_rows, search_term
 from .epg import EPG
 from .playback import client
 from .xtream import XtreamError
@@ -170,6 +170,8 @@ class TVWindow(xbmcgui.WindowXML):
             self.groups_ctl.getListItem(i).setProperty(
                 'active', 'true' if self.groups[i]['id'] == cat_id else '')
         name = next((g['name'] for g in self.groups if g['id'] == cat_id), '')
+        if cat_id.startswith(FIND):
+            name = 'Matches: %s' % cat_id[len(FIND):]
         self.setProperty('header', '%s  -  %s  [COLOR %s](%d)[/COLOR]'
                          % (common.ADDON_NAME, name, self._theme.grey, len(rows)))
 
@@ -478,7 +480,8 @@ class TVWindow(xbmcgui.WindowXML):
         row = self.rows[idx]
         is_fav = row['stream_id'] in common.load_favs()
         options = ['Remove from favourites' if is_fav else 'Add to favourites',
-                   'Watch fullscreen', 'TV guide (grid)', 'Sleep timer', 'Move channel...']
+                   'Watch fullscreen', 'TV guide (grid)', 'Sleep timer', 'Move channel...',
+                   'Find this channel in all groups']
         if row['archive']:
             options.append('Watch from the beginning')
         choice = xbmcgui.Dialog().contextmenu(options)
@@ -487,11 +490,17 @@ class TVWindow(xbmcgui.WindowXML):
         if choice == 3:
             return xbmc.executebuiltin('RunPlugin(plugin://%s/?action=sleep_timer)' % common.ADDON_ID)
         if choice == 4:
+            if self.cat_id.startswith(FIND):   # a search result, not a group with its own order
+                return common.notify('Pick a group to move channels in it', 3000)
             from . import customize
             if customize.move_channel(self.cat_id, self.rows, row['stream_id']):
                 self.load_channels(self.cat_id, select_id=row['stream_id'])
             return
         if choice == 5:
+            term = search_term(row['name'])
+            self.load_channels(FIND + term, select_id=row['stream_id'])
+            return common.notify('%d channels match "%s"' % (len(self.rows), term), 3000)
+        if choice == 6:
             return self.restart(row)
         if choice == 0:
             added = common.toggle_fav(row['stream_id'])

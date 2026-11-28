@@ -204,6 +204,10 @@ Channels whose provider keeps an archive (TV archive) support:
   (**Settings → Playback → Up/Down changes channel**) on. Catch-up started from
   the main menu's day list has no timeline yet; start it from TV mode or the grid
   guide.
+- **Find this channel in all groups**: in the context menu of a channel in TV mode
+  or the grid guide. Lists every channel with the same name (a country prefix such
+  as `US:` and tags such as HD, FHD, 4K or RAW are ignored), from all groups, so you
+  can pick another copy or use catch-up on it. Pick a group to go back.
 - **Watch from the beginning**: start the programme that's on now from its
   start. It's in the channel's context menu, the grid guide's menu, and on the
   Rewind key while watching live.

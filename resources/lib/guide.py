@@ -13,7 +13,7 @@ import xbmc
 import xbmcgui
 
 from . import common, playback, reminders, theme
-from .catalog import Catalog, live_rows
+from .catalog import FIND, Catalog, live_rows, search_term
 from .epg import EPG
 from .playback import picture_up
 
@@ -115,6 +115,8 @@ class GuideWindow(xbmcgui.WindowXML):
         name = 'All channels'
         if self.cat_id == 'fav':
             name = 'Favourites'
+        elif self.cat_id.startswith(FIND):
+            name = 'Matches: %s' % self.cat_id[len(FIND):]
         elif self.cat_id != '*':
             name = self.catalog.category_names('live').get(self.cat_id, '')
         self.setProperty('header', 'TV guide  -  %s  [COLOR FF8A94A8](%d)[/COLOR]'
@@ -405,6 +407,8 @@ class GuideWindow(xbmcgui.WindowXML):
             acts.append(3)
         options.append('Jump to now')
         acts.append(2)
+        options.append('Find this channel in all groups')
+        acts.append(7)
         if p.get('title') and not p.get('noinfo'):
             options.append('Search catch-up for this show')
             acts.append(6)
@@ -426,6 +430,15 @@ class GuideWindow(xbmcgui.WindowXML):
         elif acts[c] == 3:
             reminders.toggle(row, p)
             self._redraw_keep(r, p)
+        elif acts[c] == 7:
+            term = search_term(row['name'])
+            self.cat_id = FIND + term
+            self.rows = live_rows(self.catalog, self.cat_id)
+            self.offset = 0
+            self.setProperty('header', 'TV guide  -  Matches: %s  [COLOR FF8A94A8](%d)[/COLOR]'
+                             % (term, len(self.rows)))
+            self.draw()
+            self.focus_cell(0, time.time())
         elif acts[c] == 5:
             xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
         elif acts[c] == 6:
