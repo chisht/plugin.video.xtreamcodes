@@ -272,6 +272,4 @@ Advice given: Settings > Player > Videos > Adjust display refresh rate = Off, MP
 - Check real-device timing logs for the new zap path; tune `zap_debounce`.
 - Movies/series episodes do not get the "Starting..." note.
 - Own Trakt app keys vs. user-supplied keys; Stalker portal support (needs portal format).
-- Add a LICENSE file (addon.xml declares MIT; the owner has to confirm and supply the
-  copyright line) before making the repo public; the Kodi repository's update URLs
-  need the repo to be public.
+- Make the repo public: the Kodi repository's update URLs need it (the MIT `LICENSE` is in place).
