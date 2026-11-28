@@ -188,8 +188,27 @@ def build_catalog(client, db_path, progress=None, abort=None):
     return {'live': len(live), 'vod': len(vod), 'series': len(ser)}
 
 
+FIND = 'find:'   # group id of a "same channel everywhere" search: 'find:<name>'
+_TAGS = re.compile(r'\b(UHD|FHD|HD|SD|4K|8K|HEVC|H\.?26[45]|RAW|VIP|BACKUP|\d{2} ?FPS)\b', re.I)
+_PREFIX = re.compile(r'^\s*\|?[A-Za-z]{2,3}\|?\s*[:|\-]\s*')
+
+
+def search_term(name):
+    """A channel name without country prefix and quality tags ('US: Discovery
+    Science HD' -> 'Discovery Science'), to find its other copies."""
+    s = re.sub(r'[\[({][^\])}]*[\])}]', ' ', name or '')
+    s = _PREFIX.sub('', s)
+    s = re.sub('[\u02b0-\u02b8\u1d2c-\u1d6a\u2070-\u209f]', ' ', s)   # superscript HD / RAW
+    s = _TAGS.sub(' ', s)
+    s = re.sub(r'\s+', ' ', s).strip(' -|:')
+    return s if len(s) >= 2 else (name or '').strip()
+
+
 def live_rows(cat, cat_id):
-    """Channels for a group id: '*' = all, 'fav' = favourites, else category id."""
+    """Channels for a group id: '*' = all, 'fav' = favourites, 'find:<name>' = every
+    channel whose name contains <name>, else category id."""
+    if cat_id and cat_id.startswith(FIND):
+        return cat.search('live', cat_id[len(FIND):])
     if cat_id == 'fav':
         rows = []
         for sid in common.load_favs():
