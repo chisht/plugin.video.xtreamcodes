@@ -263,7 +263,7 @@ air now, By genre, By decade. Set **TMDb language** (for example `en-US` or
 ## 11. Favourites, groups and channel order
 
 - **Favourites**: add a channel from its context menu (or in TV mode or the
-  guide). Favourites are marked with a bold dot and get their own group at the
+  guide). Favourites are marked with a gold asterisk and get their own group at the
   top.
 - **Hide groups** you never use, such as other countries or languages: use
   **Show/hide groups...** in a group's context menu, or **Settings → Parental →

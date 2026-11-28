@@ -35,7 +35,7 @@ UP, DOWN = 'up', 'down'
 
 
 def _star():
-    return '[B]\u2022[/B] '
+    return common.star()
 
 
 def _now_label(progs, now):

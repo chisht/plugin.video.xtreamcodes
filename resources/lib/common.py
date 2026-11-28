@@ -157,8 +157,10 @@ def _write_json(path, data):
 # Noto) have no star glyph, so a '\u2605' here shows as a blank box. Bold reads
 # in every skin and every font.
 def star():
-    """Favourite marker for a list label."""
-    return '[B]\u2022[/B] '
+    """Favourite marker for a list label: a bold gold asterisk. A real star
+    (U+2605) is missing from some skins' fonts (Confluence's Roboto) and shows as
+    an empty box; an ASCII asterisk is in every font."""
+    return '[B][COLOR FFFFC107]*[/COLOR][/B] '
 
 
 def dim(text, t=None):

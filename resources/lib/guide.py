@@ -35,7 +35,7 @@ MIN_REDRAW = 25    # do not rebuild the grid twice within this many seconds
 
 
 def _star():
-    return '[B]\u2022[/B] '
+    return common.star()
 
 
 def now_wrapped(start, now=None, last=None):
