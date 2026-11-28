@@ -258,18 +258,20 @@ air now, By genre, By decade. Set **TMDb language** (for example `en-US` or
   kept. Remove one, or clear the history, from the context menu.
 - **Search the TV guide** finds programmes by title across all channels.
   Main menu → **Search the TV guide** → **New search...**, type part of a
-  title (for example `news` or `simpsons`). Results come in three sections:
+  title (for example `news` or `simpsons`). The first screen is a short list of
+  sections with counts (a section with no results is left out; if only one has
+  results it opens straight away):
   - **On now**: OK watches the channel live. On catch-up channels, the context
     menu has **Watch from the beginning**.
+  - **Catch-up**: newest first. OK plays the programme. Only channels with a TV
+    archive appear here.
   - **Coming up**: OK asks what you want: **Set reminder** (or remove it),
     **Watch <channel> now**, or **TV guide (grid)** at that channel.
     "(reminder set)" shows on those you already picked.
-  - **Catch-up (already aired)**: newest first. OK plays the programme. Only
-    channels with a TV archive appear here.
 
-  Each result shows the day (Today, Tomorrow, Yesterday or the date), the
-  channel number and name, and a note: **(on now)**, **(in 25 min)** for
-  upcoming ones, or **(recording)** for catch-up. The info panel of each
+  Each result shows the channel number and name, the title and the day (Today,
+  Tomorrow, Yesterday or the date); upcoming ones also say **(in 25 min)**. If
+  nothing is found, it says how far back the TV guide goes. The info panel of each
   result says what OK will do. The context menu also
   has **Watch live** and **TV guide (grid)** for that channel.
 

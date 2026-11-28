@@ -273,6 +273,13 @@ class EPG(object):
             'ORDER BY start DESC LIMIT ?', (like, now, since, limit))
         return coming, [dict(r) for r in aired]
 
+    def earliest(self):
+        """Start of the oldest programme in the guide (timestamp), or None."""
+        if not self.ok:
+            return None
+        row = self._con.execute('SELECT MIN(start) FROM programmes').fetchone()
+        return row[0] if row and row[0] else None
+
     def programme_count(self):
         if not self.ok:
             return 0
