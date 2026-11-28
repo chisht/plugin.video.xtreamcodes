@@ -1066,6 +1066,8 @@ def search_epg():
             sections['past'].append((p, row))
         else:
             sections['now' if p['start'] <= now else 'next'].append((p, row))
+    if ARGS.get('only') == 'past':   # from the grid guide: just what can be watched back
+        sections['now'] = sections['next'] = []
     count = 0
     for key, heading, ok_does in (('now', 'On now', 'OK: watch live'),
                                   ('next', 'Coming up', 'OK: set a reminder, watch the channel now, or open the TV guide'),

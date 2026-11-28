@@ -6,6 +6,7 @@ buttons placed by this module, two hours (four half-hour columns) at a time.
 """
 import os
 import threading
+import urllib.parse
 import time
 
 import xbmc
@@ -404,6 +405,9 @@ class GuideWindow(xbmcgui.WindowXML):
             acts.append(3)
         options.append('Jump to now')
         acts.append(2)
+        if p.get('title') and not p.get('noinfo'):
+            options.append('Search catch-up for this show')
+            acts.append(6)
         is_fav = row['stream_id'] in common.load_favs()
         options.append('Remove from favourites' if is_fav else 'Add to favourites')
         acts.append(4)
@@ -424,6 +428,13 @@ class GuideWindow(xbmcgui.WindowXML):
             self._redraw_keep(r, p)
         elif acts[c] == 5:
             xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
+        elif acts[c] == 6:
+            # The catch-up results are a Kodi list of the add-on: leave the guide
+            # first (Back from the list returns to what was under it).
+            url = 'plugin://%s/?%s' % (common.ADDON_ID, urllib.parse.urlencode(
+                {'action': 'search_epg', 'q': p['title'], 'only': 'past'}))
+            self.close()
+            xbmc.executebuiltin('ActivateWindow(videos,%s,return)' % url)
         elif acts[c] == 4:
             added = common.toggle_fav(row['stream_id'])
             common.notify('Added to favourites' if added else 'Removed from favourites', 2500)
