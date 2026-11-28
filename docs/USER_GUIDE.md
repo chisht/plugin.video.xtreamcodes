@@ -195,6 +195,15 @@ Channels whose provider keeps an archive (TV archive) support:
 - **Catch-up**: main menu **Catch-up (TV archive)**, then pick a channel, a day
   and a programme. You can also use **Catch-up** in a channel's context menu, or
   pick an earlier programme in TV mode or the grid guide.
+- **Timeline bar**: while a catch-up programme plays fullscreen, press **Up**. A bar
+  shows where you are in the programme; **Left / Right** move a cursor in 30 second
+  steps (faster if you hold the key), **OK** jumps there, **Back** (or Up/Down, or
+  waiting 8 seconds) cancels. Kodi cannot seek these streams reliably, so a jump
+  reopens the programme from the new time: it takes a few seconds, and your provider
+  counts in whole minutes, so you land on the minute. Needs the channel-switch keys
+  (**Settings → Playback → Up/Down changes channel**) on. Catch-up started from
+  the main menu's day list has no timeline yet; start it from TV mode or the grid
+  guide.
 - **Watch from the beginning**: start the programme that's on now from its
   start. It's in the channel's context menu, the grid guide's menu, and on the
   Rewind key while watching live.
