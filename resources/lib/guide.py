@@ -445,7 +445,7 @@ class GuideWindow(xbmcgui.WindowXML):
             # The catch-up results are a Kodi list of the add-on: leave the guide
             # first (Back from the list returns to what was under it).
             url = 'plugin://%s/?%s' % (common.ADDON_ID, urllib.parse.urlencode(
-                {'action': 'search_epg', 'q': p['title'], 'only': 'past'}))
+                {'action': 'search_epg', 'q': p['title'], 'section': 'past'}))
             self.close()
             xbmc.executebuiltin('ActivateWindow(videos,%s,return)' % url)
         elif acts[c] == 4:

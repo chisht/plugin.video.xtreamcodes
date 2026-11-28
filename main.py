@@ -1066,34 +1066,43 @@ def search_epg():
             sections['past'].append((p, row))
         else:
             sections['now' if p['start'] <= now else 'next'].append((p, row))
-    if ARGS.get('only') == 'past':   # from the grid guide: just what can be watched back
-        sections['now'] = sections['next'] = []
-    count = 0
-    for key, heading, ok_does in (('now', 'On now', 'OK: watch live'),
-                                  ('next', 'Coming up', 'OK: set a reminder, watch the channel now, or open the TV guide'),
-                                  ('past', 'Catch-up (already aired)', 'OK: watch this programme')):
-        if not sections[key]:
-            continue
-        add_item('[B][COLOR FF8A94A8]%s[/COLOR][/B]' % heading, {'action': 'noop'}, folder=False)
-        for p, row in sections[key]:
-            _epg_hit(p, row, key, ok_does, reminders.key(row['stream_id'], p['start']) in reminded)
-            count += 1
-    if not count:
-        add_item('[COLOR grey]Nothing found for "%s"[/COLOR]' % term, {'action': 'noop'}, folder=False)
+    section = ARGS.get('section') or ARGS.get('only')    # 'only' = older links from the grid guide
+    titles = (('now', 'On now', 'OK: watch live'),
+              ('past', 'Catch-up', 'OK: watch this programme'),
+              ('next', 'Coming up', 'OK: set a reminder, watch the channel now, or open the TV guide'))
+    if section not in sections:
+        found = [t for t in titles if sections[t[0]]]
+        if not found:
+            guide = EPG(common.epg_path())
+            first = guide.earliest()
+            guide.close()
+            note = ('The TV guide only goes back to %s.' % common.fmt_day_time(first)) if first else ''
+            add_item('[COLOR grey]Nothing found for "%s"[/COLOR]' % term, {'action': 'noop'}, folder=False)
+            if note:
+                add_item('[COLOR grey]%s[/COLOR]' % note, {'action': 'noop'}, folder=False)
+            return end('videos')
+        if len(found) > 1:     # a short list of sections, each with its count
+            for key, heading, _ in found:
+                add_item('%s  [COLOR FF8A94A8](%d)[/COLOR]' % (heading, len(sections[key])),
+                         {'action': 'search_epg', 'q': term, 'section': key})
+            return end('videos')
+        section = found[0][0]
+    ok_does = next(t[2] for t in titles if t[0] == section)
+    for p, row in sections[section]:
+        _epg_hit(p, row, section, ok_does, reminders.key(row['stream_id'], p['start']) in reminded)
     end('videos')
 
 
 def _epg_hit(p, row, kind, ok_does, has_reminder):
     """One guide search result. kind: 'now', 'next' or 'past'."""
     when = common.fmt_when(p['start'])
+    # The section (folder) already says on now / catch-up / coming up, so the label is
+    # the channel, the title and the time.
+    tag = ''
     if kind == 'next':
         tag = '  [COLOR FF8A94A8](%s%s)[/COLOR]' % (
             common.fmt_until(p['start']), ', reminder set' if has_reminder else '')
-    elif kind == 'past':
-        tag = '  [COLOR %s](recording)[/COLOR]' % theme.playing()
-    else:
-        tag = '  [COLOR %s](on now)[/COLOR]' % theme.accent()
-    label = '%s  %s  [COLOR FF8A94A8]- %s[/COLOR]%s' % (when, p['title'], playback.channel_label(row), tag)
+    label = '%s  %s  [COLOR FF8A94A8]%s[/COLOR]%s' % (playback.channel_label(row), p['title'], when, tag)
     q = {'action': 'epg_pick', 'id': row['stream_id'], 'start': p['start'], 'stop': p['stop'],
          'title': p['title']}
     ctx = []
@@ -1108,7 +1117,7 @@ def _epg_hit(p, row, kind, ok_does, has_reminder):
     add_item(label, q, art=art_for(row['icon']), context=ctx,
              info={'title': p['title'], 'plot': '[B]%s[/B][CR]%s - %s  %s[CR][CR]%s' % (
                  ok_does, when, common.fmt_time(p['stop']), row['name'], p.get('descr') or ''),
-                 'mediatype': 'video'}, folder=False)
+                 'duration': max(0, int(p['stop'] - p['start'])), 'mediatype': 'video'}, folder=False)
 
 
 def epg_pick():

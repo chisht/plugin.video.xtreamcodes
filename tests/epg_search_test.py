@@ -23,20 +23,26 @@ def run(q):
     runpy.run_path(os.path.join(ADDON, 'main.py'), run_name='__main__')
 
 xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=show')
-labels = [li.label for _, li, _ in xbmcplugin.ITEMS]
-heads = [l for l in labels if l.startswith('[B][COLOR')]
-names = [re.sub(r'\[[^\]]*\]', '', h) for h in heads]
-check('sections in order: %s' % names, names == ['On now', 'Coming up', 'Catch-up (already aired)'])
-i_now = labels.index(heads[0]); i_next = labels.index(heads[1]); i_past = labels.index(heads[2])
-now_items = xbmcplugin.ITEMS[i_now + 1:i_next]
+folders = [(re.sub(r'\[[^\]]*\]', '', li.label), u) for u, li, f in xbmcplugin.ITEMS]
+names = [re.sub(r'\s+', ' ', n).strip() for n, _ in folders]
+check('first screen: sections with counts, catch-up before coming up: %s' % names,
+      len(names) == 3 and names[0].startswith('On now (2') and names[1].startswith('Catch-up (')
+      and names[2].startswith('Coming up ('))
+def section(key):
+    xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=show&section=%s' % key)
+    return list(xbmcplugin.ITEMS)
+now_items = section('now'); next_items = section('next'); past_items = section('past')
 check('on now: both channels (%d)' % len(now_items), len(now_items) == 2)
-past_items = xbmcplugin.ITEMS[i_past + 1:]
 starts = [int(dict(urllib.parse.parse_qsl(u.split('?', 1)[1]))['start']) for u, _, _ in past_items]
 check('catch-up: %d items, newest first' % len(starts), starts and starts == sorted(starts, reverse=True))
 check('catch-up only from the archive channel', all('News One' in li.label for _, li, _ in past_items))
+check('rows lead with the channel: %s' % now_items[0][1].label, now_items[0][1].label.startswith('1  News One') or now_items[0][1].label.split('  ')[0].isdigit())
+check('catch-up rows carry the programme length (Kodi shows it)', past_items[0][1].tag.d.get('duration') and past_items[0][1].tag.d['duration'] > 0)
 check('info says what OK does', now_items[0][1].tag.d.get('plot', '').startswith('[B]OK: watch live'))
 ctx = dict(now_items[0][1].ctx)
 check('context menu has restart for the archive channel', any('Watch from the beginning' in k for k, _ in now_items[0][1].ctx + now_items[1][1].ctx))
+xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=zzznothing')
+check('nothing found: says so', len(xbmcplugin.ITEMS) >= 1 and 'Nothing found' in xbmcplugin.ITEMS[0][1].label)
 
 # OK on a programme on now: plays live straight away, no popup
 url = [u for u, li, _ in now_items if 'News One' in li.label][0]
@@ -46,7 +52,6 @@ check('OK on "on now" plays live without a question', len(xbmc.Player.PLAYED) ==
       and not [d for d in xbmcgui.DIALOGS if d[0] == 'contextmenu'])
 
 # OK on an upcoming programme asks; "watch now" plays the channel with its number
-next_items = xbmcplugin.ITEMS[i_next + 1:i_past]
 url = [u for u, li, _ in next_items if 'News One' in li.label][0]
 xbmcgui.DIALOGS.clear(); xbmcgui.Dialog.CTX = 1; n = len(xbmc.Player.PLAYED)
 run(url[url.index('?'):])
@@ -89,9 +94,8 @@ check('ffmpegdirect used when selected', li.props.get('inputstream') == 'inputst
 xbmc.Player.isPlayingVideo = lambda self: False   # FFmpeg Direct never shows a picture
 playback.start_live(row, '1')
 # from the grid guide: only the catch-up section
-xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=show&only=past')
-heads2 = [re.sub(r'\[[^\]]*\]', '', li.label) for _, li, _ in xbmcplugin.ITEMS if li.label.startswith('[B][COLOR')]
-check('only=past lists just catch-up: %s' % heads2, heads2 == ['Catch-up (already aired)'])
+xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=show&section=past')
+check('section=past lists just catch-up', xbmcplugin.ITEMS and all('action=epg_pick' in u for u, _, _ in xbmcplugin.ITEMS))
 # grid guide context menu: "Search catch-up for this show" opens that list
 from resources.lib import guide
 g = guide.GuideWindow('x', ADDON, 'default', '1080i'); g.setup('*', None); g.onInit()
