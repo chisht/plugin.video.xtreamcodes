@@ -183,7 +183,7 @@ watching.
 | OK on what's on now | Watch live. |
 | OK on an earlier programme | Watch it (catch-up channels, within the archive). |
 | OK on a later programme | Set or remove a reminder. |
-| Menu / long-press OK | Watch live, watch from the beginning, set a reminder, jump to now, add to favourites, watch fullscreen. |
+| Menu / long-press OK | Watch live, watch from the beginning, set a reminder, search catch-up for this show (lists every aired, available airing of that title), jump to now, add to favourites, watch fullscreen. |
 | Back | Close the guide and go back to what was underneath (TV mode, or the list you opened it from). |
 
 If all guide times are off by an hour or more, set **Settings → Background
@@ -220,6 +220,10 @@ end**). If catch-up doesn't play, try the other **Catch-up URL style**.
   - **Add to library / Remove from library** (see [Kodi library](#15-kodi-library)).
 
 ## 9. Discover (TMDb)
+
+> **Not tested:** the TMDb features (Discover, ratings, More like this) have not
+> been tested against the real TMDb service by the author; they were only tried
+> against a simulated one. Treat them as experimental.
 
 Discover shows what's trending, popular and top rated, using TMDb ratings. It
 only lists titles your provider actually has, so everything in it can be
@@ -291,6 +295,10 @@ the 3 hours are up. If others could change the add-on settings, protect Kodi's
 settings with a master lock.
 
 ## 14. Trakt
+
+> **Not tested:** the Trakt features (linking, scrobbling, progress, sync) have
+> not been tested against the real Trakt service by the author; they were only
+> tried against a simulated one. Treat them as experimental.
 
 Trakt keeps track of what you've watched across devices.
 1. Create a free API app at trakt.tv/oauth/applications, with Redirect URI

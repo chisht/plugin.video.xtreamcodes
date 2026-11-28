@@ -88,6 +88,22 @@ _, li = playback.live_item(row)
 check('ffmpegdirect used when selected', li.props.get('inputstream') == 'inputstream.ffmpegdirect' and 'inputstreamaddon' not in li.props)
 xbmc.Player.isPlayingVideo = lambda self: False   # FFmpeg Direct never shows a picture
 playback.start_live(row, '1')
+# from the grid guide: only the catch-up section
+xbmcplugin.ITEMS.clear(); run('?action=search_epg&q=show&only=past')
+heads2 = [re.sub(r'\[[^\]]*\]', '', li.label) for _, li, _ in xbmcplugin.ITEMS if li.label.startswith('[B][COLOR')]
+check('only=past lists just catch-up: %s' % heads2, heads2 == ['Catch-up (already aired)'])
+# grid guide context menu: "Search catch-up for this show" opens that list
+from resources.lib import guide
+g = guide.GuideWindow('x', ADDON, 'default', '1080i'); g.setup('*', None); g.onInit()
+asked = []
+def pick(self, o):
+    asked.append(o); return [i for i, x in enumerate(o) if 'catch-up' in x][0] if any('catch-up' in x for x in o) else -1
+xbmcgui.Dialog.contextmenu = pick
+xbmc.BUILTINS.clear() if hasattr(xbmc, 'BUILTINS') else None
+now = time.time(); g._menu(0, {'start': now - 60, 'stop': now + 600, 'title': 'Show A'})
+check('guide menu offers catch-up search', any('Search catch-up for this show' in x for x in asked[0]))
+check('guide menu: no entry for a "no information" cell',
+      not any('catch-up' in x for x in (asked.clear() or g._menu(0, {'start': now, 'stop': now + 60, 'title': 'No programme information', 'noinfo': True}) or asked[0])))
 rec = playback.LiveRecovery(); n = len(xbmc.Player.PLAYED); xbmcgui.DIALOGS.clear()
 rec.onPlayBackError()
 retried = xbmc.Player.PLAYED[n:]

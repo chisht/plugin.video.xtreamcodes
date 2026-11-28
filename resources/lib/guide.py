@@ -6,6 +6,7 @@ buttons placed by this module, two hours (four half-hour columns) at a time.
 """
 import os
 import threading
+import urllib.parse
 import time
 
 import xbmc
@@ -37,9 +38,16 @@ def _star():
     return '[B]\u2022[/B] '
 
 
-def now_wrapped(start, now=None):
-    """True when 'now' has moved past the right edge of the time window."""
-    return (now or time.time()) >= start + SPAN
+def now_wrapped(start, now=None, last=None):
+    """True when 'now' has just moved past the right edge of the time window.
+
+    `last` is the previous check: with it only the crossing itself counts, so a
+    window the viewer scrolled back into the past (whose right edge 'now' passed
+    long ago) is left where it is instead of jumping back to the present."""
+    now = now or time.time()
+    if last is not None and last >= start + SPAN:
+        return False
+    return now >= start + SPAN
 
 
 def _media(skin):
@@ -119,9 +127,11 @@ class GuideWindow(xbmcgui.WindowXML):
         """Move the "now" line along; only rebuild the whole grid now and then
         (a rebuild makes hundreds of button controls)."""
         monitor = xbmc.Monitor()
+        last = time.time()
         while not self._stop.wait(TICK) and not monitor.abortRequested():
             try:
-                if now_wrapped(self.start):
+                tick, last = last, time.time()
+                if now_wrapped(self.start, last, tick):
                     self.start = int(time.time() // SLOT * SLOT)
                     self.draw()
                 else:
@@ -395,6 +405,9 @@ class GuideWindow(xbmcgui.WindowXML):
             acts.append(3)
         options.append('Jump to now')
         acts.append(2)
+        if p.get('title') and not p.get('noinfo'):
+            options.append('Search catch-up for this show')
+            acts.append(6)
         is_fav = row['stream_id'] in common.load_favs()
         options.append('Remove from favourites' if is_fav else 'Add to favourites')
         acts.append(4)
@@ -415,6 +428,13 @@ class GuideWindow(xbmcgui.WindowXML):
             self._redraw_keep(r, p)
         elif acts[c] == 5:
             xbmc.executebuiltin('ActivateWindow(fullscreenvideo)')
+        elif acts[c] == 6:
+            # The catch-up results are a Kodi list of the add-on: leave the guide
+            # first (Back from the list returns to what was under it).
+            url = 'plugin://%s/?%s' % (common.ADDON_ID, urllib.parse.urlencode(
+                {'action': 'search_epg', 'q': p['title'], 'only': 'past'}))
+            self.close()
+            xbmc.executebuiltin('ActivateWindow(videos,%s,return)' % url)
         elif acts[c] == 4:
             added = common.toggle_fav(row['stream_id'])
             common.notify('Added to favourites' if added else 'Removed from favourites', 2500)
