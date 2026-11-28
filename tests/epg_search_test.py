@@ -37,6 +37,7 @@ starts = [int(dict(urllib.parse.parse_qsl(u.split('?', 1)[1]))['start']) for u, 
 check('catch-up: %d items, newest first' % len(starts), starts and starts == sorted(starts, reverse=True))
 check('catch-up only from the archive channel', all('News One' in li.label for _, li, _ in past_items))
 check('rows lead with the channel: %s' % now_items[0][1].label, now_items[0][1].label.startswith('1  News One') or now_items[0][1].label.split('  ')[0].isdigit())
+check('catch-up rows carry the programme length (Kodi shows it)', past_items[0][1].tag.d.get('duration') and past_items[0][1].tag.d['duration'] > 0)
 check('info says what OK does', now_items[0][1].tag.d.get('plot', '').startswith('[B]OK: watch live'))
 ctx = dict(now_items[0][1].ctx)
 check('context menu has restart for the archive channel', any('Watch from the beginning' in k for k, _ in now_items[0][1].ctx + now_items[1][1].ctx))

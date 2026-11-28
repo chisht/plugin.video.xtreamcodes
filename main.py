@@ -1117,7 +1117,7 @@ def _epg_hit(p, row, kind, ok_does, has_reminder):
     add_item(label, q, art=art_for(row['icon']), context=ctx,
              info={'title': p['title'], 'plot': '[B]%s[/B][CR]%s - %s  %s[CR][CR]%s' % (
                  ok_does, when, common.fmt_time(p['stop']), row['name'], p.get('descr') or ''),
-                 'mediatype': 'video'}, folder=False)
+                 'duration': max(0, int(p['stop'] - p['start'])), 'mediatype': 'video'}, folder=False)
 
 
 def epg_pick():
