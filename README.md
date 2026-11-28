@@ -18,11 +18,12 @@ PVR IPTV Simple; everything runs inside the add-on.
 - **Movies and series**: categories, recently added, resume, Continue watching,
   optional export to the Kodi library.
 - **Discover**: trending, popular, top-rated, by genre and decade, with TMDb
-  ratings, listing only what your provider has.
+  ratings, listing only what your provider has. *Not tested against the real
+  TMDb service.*
 - **Search** for channels, movies and series, plus search of the TV guide.
 - **Favourites**, hide, rename and reorder groups, move channels.
 - **Reminders** and a **sleep timer**.
-- **Trakt** scrobbling and progress.
+- **Trakt** scrobbling and progress. *Not tested against the real Trakt service.*
 - **Parental**: adult content hidden, with an optional PIN to show it for 3 hours.
 - **Reliable playback**: online check, retry-then-go-back, one-connection-friendly
   switching, a configurable User-Agent, and background updates. Leaving the add-on
@@ -32,6 +33,10 @@ PVR IPTV Simple; everything runs inside the add-on.
 - **Backup and restore** of favourites, groups and settings.
 
 See the **[user guide](docs/USER_GUIDE.md)** for how to use everything.
+
+**Untested parts:** the TMDb (Discover, ratings) and Trakt features have only been
+run against simulated servers, never the real services. Everything else is used
+by the author on a CoreELEC box (Kodi 22 alpha).
 
 ## Install (with automatic updates)
 1. Download
