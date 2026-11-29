@@ -489,13 +489,19 @@ def free_connection():
     replaces it with the new one, so a channel change from fullscreen stays in
     fullscreen with no black gap. Closing the stream makes Kodi leave fullscreen.
     """
-    if not stop_first_wanted():
-        return False
+    wanted = stop_first_wanted()
     player = xbmc.Player()
     try:
-        if not (player.isPlaying() and player.getPlayingFile().startswith(client().base + '/')):
-            return False
+        ours = bool(player.isPlaying() and player.getPlayingFile().startswith(client().base + '/'))
     except RuntimeError:
+        ours = False
+    # One line per channel change, so a log shows why the old stream was (not) closed.
+    common.log('Switch: close-first setting %s, connection-aware %s, closing now %s, '
+               'our stream playing %s' % (
+                   'on' if common.setting_bool('switch_stop_first') else 'off',
+                   'on' if conn_aware() else 'off',
+                   'yes' if wanted else 'no', 'yes' if ours else 'no'))
+    if not (wanted and ours):
         return False
     common.log('Closing the current stream before opening the next one')
     player.stop()
