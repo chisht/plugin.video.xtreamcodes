@@ -283,6 +283,10 @@ air now, By genre, By decade. Set **TMDb language** (for example `en-US` or
 - **Hide groups** you never use, such as other countries or languages: use
   **Show/hide groups...** in a group's context menu, or **Settings → Parental →
   Show/hide groups...**. This works for live, movie and series categories.
+  **Pick groups to hide...** shows every group with a tick box: tick all the ones
+  to hide in one go (groups hidden now start ticked; untick one to bring it back).
+  The same menu can also keep only groups starting with some letters, or hide all
+  groups containing a word.
 - **Rename** a group or **move** it up or down in the list from its context
   menu. **Move channel...** reorders channels inside a group.
 - To undo renames and reordering, use **Settings → Backup → Reset group names and
