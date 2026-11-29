@@ -127,6 +127,17 @@
           <default>true</default>
           <control type="toggle"/>
         </setting>
+        <setting id="conn_test" type="action" label="30171" help="30172">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.video.xtreamcodes/?action=conn_test)</data>
+          <constraints><allowempty>true</allowempty></constraints>
+          <control type="button" format="action"><close>true</close></control>
+        </setting>
+        <setting id="conn_aware" type="boolean" label="30173" help="30174">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
         <setting id="check_stream" type="boolean" label="30080" help="30081">
           <level>0</level>
           <default>true</default>

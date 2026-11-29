@@ -377,6 +377,17 @@ anywhere.
   playing until the new one replaces it: no black gap and you stay in fullscreen,
   but a one-connection plan may refuse the new channel (HTTP 403) or have the
   online check fail.
+- *Test connection reporting* and *Adapt to connection limit*: providers differ in
+  whether the connection count they report (shown in **Account and status**) is
+  reliable, so this is opt-in and tested first. **Test connection reporting** opens
+  one stream and watches the provider's count: it must go up when the stream opens
+  and come back down after it closes. Close every other player on the account (and
+  other devices) before running it. Only after it passes for your server and login
+  does **Adapt to connection limit** do anything. Then, for each channel change, the
+  add-on keeps the old stream playing (no black gap) when your plan has room for
+  the overlap, skips the online check when only one connection is left, and closes
+  the old stream first when there is no room. If the count is unavailable it falls
+  back to *Close the current stream before opening the next*. Off by default.
 - *Check channel is online before playing*, *Online check timeout*, *When Up/Down
   reaches an offline channel*, *Mark offline channels*. A channel that played a
   moment ago is not checked again for 10 minutes, and a check that failed is
