@@ -416,3 +416,19 @@ msgstr ""
 msgctxt "#30170"
 msgid "Stops the channel when you leave the add-on: Back out of TV mode or the guide, or Back out of a list (Live TV, Search, catch-up, a reminder pop-up) while a channel plays. Kodi keeps a stream started from a list playing in the background; with this on it stops instead, so your connection is free for another device."
 msgstr ""
+
+msgctxt "#30171"
+msgid "Test connection reporting"
+msgstr ""
+
+msgctxt "#30172"
+msgid "Opens one stream and checks that your provider's connection count (shown in Account and status) goes up and down with it. Close all other players on this account first."
+msgstr ""
+
+msgctxt "#30173"
+msgid "Adapt to connection limit"
+msgstr ""
+
+msgctxt "#30174"
+msgid "Uses your provider's connection count to decide, for each channel change, whether the old stream can keep playing while the new one opens (no black gap) or must be closed first. Ignored until Test connection reporting has passed for this server and login. Off by default: providers differ."
+msgstr ""

@@ -1158,6 +1158,11 @@ def epg_pick():
     xbmc.executebuiltin('Container.Refresh')
 
 
+def conn_test():
+    from resources.lib import conntest
+    conntest.run()
+
+
 def clear_cache():
     from resources.lib import reminders
     if not xbmcgui.Dialog().yesno(common.ADDON_NAME, 'Delete the downloaded channel lists, TV guide '
@@ -1540,6 +1545,7 @@ ROUTES = {
     'trakt_unlink': trakt_unlink, 'trakt_sync': trakt_sync, 'grid': grid,
     'restart': restart, 'recall': recall, 'sleep_timer': sleep_timer,
     'search_epg': search_epg, 'epg_pick': epg_pick, 'clear_cache': clear_cache,
+    'conn_test': conn_test,
     'search_menu': search_menu, 'search_new': search_new, 'search_del': search_del,
     'search_clear': search_clear,
     'continue': continue_list, 'cw_remove': cw_remove, 'recent': recent, 'lib_add': lib_add,

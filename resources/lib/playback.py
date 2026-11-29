@@ -351,6 +351,8 @@ def check(url, stream_id=None, name=''):
     """
     if not common.setting_bool('check_stream'):
         return True
+    if _ROOM[1] == 1 and time.time() - _ROOM[0] < 10:
+        return True      # one connection left: the check would use it, so just play
     if stream_id is not None:
         known, ok = check_cached(stream_id)
         if known:
@@ -428,6 +430,57 @@ def stop_playback(reason=''):
     return True
 
 
+# ---------------------------------------- connection-aware switching (opt-in)
+# The provider's own count of connections (player_api.php user_info.active_cons /
+# max_connections) is only trusted after the "Test connection reporting" action has
+# seen it rise and fall for this server and login, and only if "Adapt to connection
+# limit" is switched on. Providers differ, so nothing here is on by default.
+CONN_TTL = 3.0
+_CONN = [0.0, None]       # when read, (active, max)
+_ROOM = [0.0, None]       # when decided, connections left for a channel change
+
+
+def conn_key():
+    return '%s|%s' % (common.setting('server').strip().rstrip('/'), common.setting('username'))
+
+
+def conn_aware():
+    """True when the viewer switched it on and the test passed for this login."""
+    return (common.setting_bool('conn_aware')
+            and common.load_state().get('conn_test') == conn_key())
+
+
+def connection_info(fresh=False):
+    """(active, max) from the provider, cached for a few seconds; None if unknown."""
+    if not fresh and time.time() - _CONN[0] < CONN_TTL:
+        return _CONN[1]
+    try:
+        info = client().connections()
+    except Exception:
+        info = None
+    _CONN[0], _CONN[1] = time.time(), info
+    return info
+
+
+def stop_first_wanted():
+    """Close our stream before the next one opens?
+
+    The "Close the current stream" setting, unless connection-aware switching is on
+    and the provider's count is known: then the old stream is kept playing while
+    there is room for the overlap (the new stream, and the online check if it is
+    on), and closed first when there is not."""
+    _ROOM[0], _ROOM[1] = 0.0, None
+    if conn_aware():
+        info = connection_info()
+        if info:
+            room = info[1] - info[0]     # our playing stream is already in `active`
+            if room <= 0:
+                return True
+            _ROOM[0], _ROOM[1] = time.time(), room
+            return False
+    return common.setting_bool('switch_stop_first')
+
+
 def free_connection():
     """Stop our stream before opening another one. Returns True if it was stopped.
 
@@ -436,7 +489,7 @@ def free_connection():
     replaces it with the new one, so a channel change from fullscreen stays in
     fullscreen with no black gap. Closing the stream makes Kodi leave fullscreen.
     """
-    if not common.setting_bool('switch_stop_first'):
+    if not stop_first_wanted():
         return False
     player = xbmc.Player()
     try:

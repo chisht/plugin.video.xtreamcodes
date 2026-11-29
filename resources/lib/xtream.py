@@ -119,6 +119,14 @@ class XtreamClient(object):
             raise XtreamError('Account status: %s' % status)
         return data
 
+    def connections(self):
+        """(active, max) connections as the provider reports them, or None."""
+        try:
+            ui = (self._api() or {}).get('user_info') or {}
+            return int(ui['active_cons']), int(ui['max_connections'])
+        except (XtreamError, KeyError, TypeError, ValueError, AttributeError):
+            return None
+
     def live_categories(self):
         return _as_list(self._api(action='get_live_categories'))
 
