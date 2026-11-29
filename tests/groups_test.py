@@ -12,17 +12,21 @@ print('ctx on group:', [x[0] for x in xbmcplugin.ITEMS[2][1].ctx])
 run('?action=hide_group&kind=live&id=6'); print('after hiding |FR|:', run('?action=live_cats')[2:], '| refresh:', xbmc.BUILTINS)
 print('all channels w/o FR:', run('?action=live_list&cat=*'))
 # keep only UK, US prefixes
-xbmcgui.Dialog.ANSWERS=[1, 'uk, us', True]; run('?action=manage_groups&kind=live')
+xbmcgui.Dialog.ANSWERS=[2, 'uk, us', True]; run('?action=manage_groups&kind=live')
 print('keep UK,US ->', run('?action=live_cats')[2:], [d for d in xbmcgui.DIALOGS if d[0]=='ask'][-1])
 print('all channels:', run('?action=live_list&cat=*'))
 xbmcgui.Dialog.INPUT='News'; print('search News:', run('?action=search'))
 # hide by word
-xbmcgui.Dialog.ANSWERS=[3]; run('?action=manage_groups&kind=live'); print('show all:', run('?action=live_cats')[2:])
-xbmcgui.Dialog.ANSWERS=[2, 'arabic']; run('?action=manage_groups&kind=live'); print('hide ARABIC:', run('?action=live_cats')[2:])
+xbmcgui.Dialog.ANSWERS=[4]; run('?action=manage_groups&kind=live'); print('show all:', run('?action=live_cats')[2:])
+xbmcgui.Dialog.ANSWERS=[3, 'arabic']; run('?action=manage_groups&kind=live'); print('hide ARABIC:', run('?action=live_cats')[2:])
 # pick individually: settings button path (no kind) -> choose Live, then multiselect keep first two
-xbmcgui.Dialog.ANSWERS=[0, 0, [0,1]]; run('?action=manage_groups'); print('picked 2:', run('?action=live_cats')[2:])
+xbmcgui.Dialog.ANSWERS=[0, 1, [0,1]]; run('?action=manage_groups'); print('picked 2:', run('?action=live_cats')[2:])
+# pick groups to hide: the first two are ticked, so they are hidden and the rest stay
+xbmcgui.Dialog.ANSWERS=[4]; run('?action=manage_groups&kind=live')
+xbmcgui.Dialog.ANSWERS=[0, [0,1]]; run('?action=manage_groups&kind=live'); print('hid 2 by ticking:', run('?action=live_cats')[2:])
+xbmcgui.Dialog.ANSWERS=[0, []]; run('?action=manage_groups&kind=live'); print('unticked all:', run('?action=live_cats')[2:])
 # TV mode group menu
-xbmcgui.Dialog.ANSWERS=[3]
+xbmcgui.Dialog.ANSWERS=[4]
 from resources.lib import tvwindow
 w=tvwindow.TVWindow('x',ADDON,'default','1080i'); w.onInit(); w._focus=100
 print('TV groups:', [i.label for i in w.getControl(100).items])

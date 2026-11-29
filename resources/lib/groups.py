@@ -49,6 +49,7 @@ def manage(kind=None):
     shown = len([i for i in ids if i not in current])
 
     choice = dialog.select('%s  (%d of %d shown)' % (dict(KINDS)[kind], shown, len(ids)), [
+        'Pick groups to hide...',
         'Pick which groups to show...',
         'Show only groups starting with... (e.g. UK, US, CA)',
         'Hide groups containing a word...',
@@ -57,12 +58,21 @@ def manage(kind=None):
     if choice < 0:
         return False
     if choice == 0:
+        # Tick the groups to hide (all of them in one go); the ones hidden now start
+        # ticked, so unticking brings a group back.
+        pre = [i for i, gid in enumerate(ids) if gid in current]
+        sel = dialog.multiselect('Groups to hide', names, preselect=pre)
+        if sel is None:
+            return False
+        new_hidden = {gid for i, gid in enumerate(ids) if i in sel}
+        common.notify('%d groups hidden' % len(new_hidden), 3000)
+    elif choice == 1:
         pre = [i for i, gid in enumerate(ids) if gid not in current]
         sel = dialog.multiselect('Groups to show', names, preselect=pre)
         if sel is None:
             return False
         new_hidden = {gid for i, gid in enumerate(ids) if i not in sel}
-    elif choice == 1:
+    elif choice == 2:
         text = dialog.input('Prefixes to keep, separated by commas (e.g. UK, US, CA)')
         terms = _terms(text)
         if not terms:
@@ -76,7 +86,7 @@ def manage(kind=None):
         if not dialog.yesno(common.ADDON_NAME, 'Show %d groups and hide the other %d?'
                             % (keep, len(new_hidden))):
             return False
-    elif choice == 2:
+    elif choice == 3:
         text = dialog.input('Words to hide, separated by commas (e.g. ARABIC, |FR|)')
         terms = _terms(text)
         if not terms:
