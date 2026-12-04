@@ -171,7 +171,7 @@ class GuideWindow(xbmcgui.WindowXML):
                 row_cells.append(cells)
                 continue
             row = self.rows[ci]
-            logo.setImage(row['icon'] or '')
+            logo.setImage(common.logo(row['icon']))
             name = '%s  %s' % (row['num'] or ci + 1, row['name'])
             label.setLabel(_star() + name if row['stream_id'] in favs else name)
             progs = self.guide.listings(row['epg_id'], self.start, end) if self.guide.ok else []

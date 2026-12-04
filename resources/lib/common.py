@@ -2,6 +2,7 @@
 """Shared helpers: settings, paths, logging, ListItem info."""
 import json
 import os
+import socket
 import threading
 import time
 import urllib.parse
@@ -31,6 +32,7 @@ PROP_UI_OPEN = ADDON_ID + '.ui_open'   # TV mode or guide on screen
 PROP_OFFLINE = ADDON_ID + '.offline'   # JSON {stream_id: until}
 PROP_CHECKED = ADDON_ID + '.checked'   # JSON {stream_id: (ok_at, bad_at)} stream checks
 PROP_ZAP = ADDON_ID + '.zap'           # JSON {cat, id} of the playing channel
+PROP_LOGO_HOSTS = ADDON_ID + '.logo_hosts'   # JSON {host: [checked_at, reachable]}
 
 
 class Aborted(Exception):
@@ -55,6 +57,58 @@ def setting_int(key, default=0):
         return int(float(setting(key)))
     except (TypeError, ValueError):
         return default
+
+
+LOGO_TTL = 600        # seconds a logo host's answer is remembered
+LOGO_CONNECT = 1.5    # seconds to wait for the host when finding out
+
+
+def _logo_host_ok(url):
+    """Does the host serving this logo answer at all? Remembered for LOGO_TTL.
+
+    Kodi loads logos on its own threads and retries an unreachable host's every URL
+    with long timeouts; on a big catalogue that kept Kodi busy for minutes and made
+    channel changes crawl. One short connect decides for the whole host.
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        port = parts.port or (443 if parts.scheme == 'https' else 80)
+    except ValueError:
+        return True
+    if not host or parts.scheme not in ('http', 'https'):
+        return True
+    win = xbmcgui.Window(10000)
+    try:
+        known = json.loads(win.getProperty(PROP_LOGO_HOSTS) or '{}')
+    except ValueError:
+        known = {}
+    key = '%s:%s' % (host, port)
+    seen = known.get(key)
+    if seen and time.time() - seen[0] < LOGO_TTL:
+        return bool(seen[1])
+    try:
+        socket.create_connection((host, port), LOGO_CONNECT).close()
+        ok = True
+    except OSError:
+        ok = False
+        log('Channel logos from %s do not answer: not asking for them for %d min' % (
+            host, LOGO_TTL // 60))
+    known[key] = [time.time(), ok]
+    win.setProperty(PROP_LOGO_HOSTS, json.dumps(known))
+    return ok
+
+
+def logo(url, live=True):
+    """The logo URL to hand to Kodi, or '' (a stock icon is used instead).
+
+    '' when channel logos are switched off (live=True only), or when the logo's host
+    does not answer."""
+    if not url:
+        return ''
+    if live and not setting_bool('show_logos'):
+        return ''
+    return url if _logo_host_ok(url) else ''
 
 
 def user_agent():

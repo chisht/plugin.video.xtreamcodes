@@ -201,7 +201,7 @@ class TVWindow(xbmcgui.WindowXML):
                 self._grey.add(i)
             else:
                 li = xbmcgui.ListItem(label, offscreen=True)
-            li.setArt({'icon': r['icon'] or 'DefaultAddonPVRClient.png'})
+            li.setArt({'icon': common.logo(r['icon']) or 'DefaultAddonPVRClient.png'})
             if r['stream_id'] == self.playing_id:
                 li.setProperty('playing', 'true')
             items.append(li)
