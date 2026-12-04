@@ -432,3 +432,11 @@ msgstr ""
 msgctxt "#30174"
 msgid "Uses your provider's connection count to decide, for each channel change, whether the old stream can keep playing while the new one opens (no black gap) or must be closed first. Ignored until Test connection reporting has passed for this server and login. Off by default: providers differ."
 msgstr ""
+
+msgctxt "#30175"
+msgid "Show channel logos"
+msgstr ""
+
+msgctxt "#30176"
+msgid "Turn off if channels are slow to open or lists are slow to fill: a logo host that does not answer keeps Kodi busy for minutes. Logos from a host that does not answer are skipped automatically for ten minutes."
+msgstr ""

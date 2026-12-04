@@ -98,7 +98,9 @@ def watched():
     return _WATCHED[0]
 
 
-def art_for(url, kind='thumb'):
+def art_for(url, kind='thumb', live=False):
+    if live:
+        url = common.logo(url)   # '' when logos are off or their host does not answer
     return {'thumb': url, 'icon': url, 'poster': url} if url else {'icon': 'DefaultVideo.png'}
 
 
@@ -266,7 +268,7 @@ def channel_item(row, progs, prefix='', cat_id=None):
         ctx.append(('Move channel...', 'RunPlugin(%s)' % build_url(action='move_channel', id=sid, cat=cat_id)))
     ctx.append(('Update channels and EPG now', 'RunPlugin(%s)' % build_url(action='refresh')))
     add_item(label, {'action': 'play_live', 'id': sid, 'title': name, 'cat': cat_id},
-             art=art_for(row['icon']),
+             art=art_for(row['icon'], live=True),
              info={'title': name, 'plot': '\n'.join(lines), 'mediatype': 'video'},
              context=ctx, folder=False, playable=False)
 
@@ -365,15 +367,15 @@ def programme_item(row, p, show_day=True):
     if p['start'] <= now < p['stop']:
         add_item('[B]%s  NOW  %s[/B]' % (when, title),
                  {'action': 'play_live', 'id': sid, 'title': row['name']},
-                 art=art_for(row['icon']), info=info, folder=False, playable=False)
+                 art=art_for(row['icon'], live=True), info=info, folder=False, playable=False)
     elif p['stop'] <= now and row['archive'] and (p.get('has_archive') or p['start'] >= archive_from):
         add_item('%s  %s' % (when, title),
                  {'action': 'play_catchup', 'id': sid, 'start': _start_str(p),
                   'dur': int(math.ceil((p['stop'] - p['start']) / 60.0)), 'title': title},
-                 art=art_for(row['icon']), info=info, folder=False, playable=False)
+                 art=art_for(row['icon'], live=True), info=info, folder=False, playable=False)
     else:
         add_item('[COLOR grey]%s  %s[/COLOR]' % (when, title), {'action': 'noop'},
-                 art=art_for(row['icon']), info=info, folder=False)
+                 art=art_for(row['icon'], live=True), info=info, folder=False)
 
 
 def guide():
@@ -431,7 +433,7 @@ def catchup_list():
     cat.close()
     for r in rows:
         add_item('%s  [COLOR grey](%d days)[/COLOR]' % (r['name'], r['archive_days'] or 0),
-                 {'action': 'catchup_days', 'id': r['stream_id']}, art=art_for(r['icon']))
+                 {'action': 'catchup_days', 'id': r['stream_id']}, art=art_for(r['icon'], live=True))
     end('videos', [xbmcplugin.SORT_METHOD_UNSORTED, xbmcplugin.SORT_METHOD_LABEL])
 
 
@@ -448,7 +450,7 @@ def catchup_days():
         day = today - datetime.timedelta(days=d)
         label = 'Today' if d == 0 else 'Yesterday' if d == 1 else day.strftime('%A %d %B')
         add_item(label, {'action': 'catchup_progs', 'id': row['stream_id'], 'day': day.isoformat()},
-                 art=art_for(row['icon']))
+                 art=art_for(row['icon'], live=True))
     end('files')
 
 
@@ -1114,7 +1116,7 @@ def _epg_hit(p, row, kind, ok_does, has_reminder):
                     'RunPlugin(%s)' % build_url(**dict(q, do='reminder'))))
     ctx.append(('Watch %s live' % row['name'], 'RunPlugin(%s)' % build_url(**dict(q, do='live'))))
     ctx.append(('TV guide (grid)', 'RunPlugin(%s)' % build_url(action='grid', id=row['stream_id'])))
-    add_item(label, q, art=art_for(row['icon']), context=ctx,
+    add_item(label, q, art=art_for(row['icon'], live=True), context=ctx,
              info={'title': p['title'], 'plot': '[B]%s[/B][CR]%s - %s  %s[CR][CR]%s' % (
                  ok_does, when, common.fmt_time(p['stop']), row['name'], p.get('descr') or ''),
                  'duration': max(0, int(p['stop'] - p['start'])), 'mediatype': 'video'}, folder=False)

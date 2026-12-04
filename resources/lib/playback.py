@@ -129,8 +129,9 @@ def live_item(row):
     label = channel_label(row)
     path, li = play_item(url, 'hls' if hls else 'ts',
                          {'title': label, 'mediatype': 'video'}, label=label, live=True)
-    if row['icon']:
-        li.setArt({'thumb': row['icon'], 'icon': row['icon']})
+    icon = common.logo(row['icon'])
+    if icon:
+        li.setArt({'thumb': icon, 'icon': icon})
     return path, li
 
 
@@ -295,6 +296,11 @@ def forget_checks():
     _OFFLINE_CACHE['t'] = 0.0
 
 
+# HTTP answers to a HEAD that mean the channel is not available (405/501 only mean
+# HEAD is not implemented, so those still get the real request).
+FINAL_CODES = (401, 403, 404, 407, 410)
+
+
 def probe(url, timeout):
     """Is this stream playable? Returns (ok, reason).
 
@@ -311,10 +317,10 @@ def probe(url, timeout):
         resp.close()
         if code == 200:
             return True, ''
-        if code in (403, 404):     # refused or gone: that is the answer
+        if code in FINAL_CODES:    # refused or gone: that is the answer
             return False, 'HTTP %d' % code
     except urllib.error.HTTPError as e:
-        if e.code in (403, 404):
+        if e.code in FINAL_CODES:
             return False, 'HTTP %d' % e.code
     except Exception:             # URLError, timeout, ... try the real thing
         pass
@@ -735,8 +741,9 @@ def _start_catchup(stream_id, start, duration_min, title, windowed, restart, row
         common.notify('This recording is not available', 3000)
         return False
     path, li = play_item(url, 'ts', {'title': shown, 'mediatype': 'video'}, label=shown)
-    if row is not None and row['icon']:
-        li.setArt({'thumb': row['icon'], 'icon': row['icon']})
+    icon = common.logo(row['icon']) if row is not None else ''
+    if icon:
+        li.setArt({'thumb': icon, 'icon': icon})
     xbmcgui.Window(10000).clearProperty(common.ADDON_ID + '.trakt_now')
     xbmc.Player().play(path, li, windowed)
     return True

@@ -138,6 +138,11 @@
           <default>false</default>
           <control type="toggle"/>
         </setting>
+        <setting id="show_logos" type="boolean" label="30175" help="30176">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
         <setting id="check_stream" type="boolean" label="30080" help="30081">
           <level>0</level>
           <default>true</default>
