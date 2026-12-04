@@ -29,13 +29,21 @@ Locally the same thing is `./release.sh`; it needs push access to `kodi-repo`, w
 from humans on purpose. `./release.sh --print` only builds and lists the files,
 `./release.sh --dry-run` shows the commit that would be pushed.
 
+## Who can release
+
+Only someone with write access can start the workflow (it runs on manual dispatch
+only), and a pull request from a fork never sees the release token. To make a
+release need a second look, open Settings → Environments → **release** and add a
+required reviewer: the job then waits for approval. `main` takes changes through
+pull requests (`release/ruleset-main.json`), so what is released has a PR behind it.
+
 ## Creating the protection
 
 `release/ruleset.json` is the ruleset that protects the branch; with the `gh` CLI
 logged in as someone with admin rights:
 
 ```sh
-sh release/ruleset.sh          # create or update the ruleset (safe to re-run)
+sh release/ruleset.sh          # create or update the rulesets (safe to re-run)
 sh release/ruleset.sh --show   # list the repository's rulesets
 ```
 
